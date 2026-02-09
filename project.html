@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project - ALT SCAPE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --bg-card: #111;
+            --bg-elevated: #1a1a1a;
+            --text: #fff;
+            --text-secondary: #999;
+            --text-muted: #666;
+            --accent: #00ff88;
+            --accent-dim: rgba(0, 255, 136, 0.1);
+            --border: #222;
+            --radius: 16px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 20px 40px;
+            background: rgba(10, 10, 10, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover {
+            color: var(--accent);
+        }
+
+        .back-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        /* Hero */
+        .project-hero {
+            padding: 140px 0 80px;
+            text-align: center;
+        }
+
+        .project-category {
+            font-size: 12px;
+            color: var(--accent);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .project-title {
+            font-size: clamp(32px, 6vw, 64px);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 24px;
+        }
+
+        .project-desc {
+            font-size: 16px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+
+        /* Gallery */
+        .gallery {
+            padding: 40px 0 120px;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .gallery-item {
+            position: relative;
+            aspect-ratio: 16/10;
+            border-radius: var(--radius);
+            overflow: hidden;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+
+        /* Featured (first image) */
+        .gallery-item.featured {
+            grid-column: 1 / -1;
+            aspect-ratio: 21/9;
+        }
+
+        /* Lightbox */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 90vw;
+            max-height: 85vh;
+            object-fit: contain;
+            border-radius: var(--radius);
+        }
+
+        .lb-close {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .lb-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 56px;
+            height: 56px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .lb-prev {
+            left: 24px;
+        }
+
+        .lb-next {
+            right: 24px;
+        }
+
+        .lb-counter {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Related Works */
+        .related {
+            padding: 80px 0;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+        }
+
+        .related-title {
+            font-size: 14px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 32px;
+        }
+
+        .related-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .related-card {
+            aspect-ratio: 16/10;
+            border-radius: var(--radius);
+            overflow: hidden;
+            position: relative;
+            text-decoration: none;
+            border: 1px solid var(--border);
+        }
+
+        .related-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .related-card .info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 24px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+            color: #fff;
+        }
+
+        .related-card .cat {
+            font-size: 11px;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .related-card .title {
+            font-size: 16px;
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 20px;
+            }
+
+            header {
+                padding: 16px 20px;
+            }
+
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .related-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .lb-nav {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a href="index.html" class="back-btn">
+            <svg viewBox="0 0 24 24">
+                <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
+            </svg>
+            <span>Back to Home</span>
+        </a>
+        <a href="index.html" class="logo">ALT SCAPE</a>
+    </header>
+
+    <section class="project-hero">
+        <div class="container">
+            <div class="project-category" id="category"></div>
+            <h1 class="project-title" id="title"></h1>
+            <p class="project-desc" id="desc"></p>
+        </div>
+    </section>
+
+    <section class="gallery">
+        <div class="container">
+            <div class="gallery-grid" id="galleryGrid">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <section class="related">
+        <div class="container">
+            <h3 class="related-title">Other Projects</h3>
+            <div class="related-grid" id="relatedGrid">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox">
+        <button class="lb-close" onclick="closeLb()">✕</button>
+        <button class="lb-nav lb-prev" onclick="navLb(-1)">‹</button>
+        <button class="lb-nav lb-next" onclick="navLb(1)">›</button>
+        <img id="lbImg" src="" alt="">
+        <div class="lb-counter" id="lbCounter"></div>
+    </div>
+
+    <script>
+        let siteData = {};
+        let project = null;
+        let lbIdx = 0;
+        let lbImages = [];
+
+        // Get project ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const projectId = urlParams.get('id');
+
+        async function loadData() {
+            try {
+                const res = await fetch('data.json', { cache: 'no-cache' });
+                siteData = await res.json();
+
+                // Find project
+                project = siteData.projects?.find(p => p.id === projectId);
+                if (!project) {
+                    window.location.href = 'index.html';
+                    return;
+                }
+
+                // Set page info
+                document.title = `${project.title} - ALT SCAPE`;
+                document.getElementById('category').textContent = project.category;
+                document.getElementById('title').textContent = project.title;
+                document.getElementById('desc').textContent = project.description || '';
+
+                // Gallery images
+                lbImages = project.images || [project.image];
+                const grid = document.getElementById('galleryGrid');
+                grid.innerHTML = lbImages.map((img, idx) => `
+                    <div class="gallery-item ${idx === 0 ? 'featured' : ''}" onclick="openLb(${idx})">
+                        <img src="${img}" alt="Project image ${idx + 1}">
+                    </div>
+                `).join('');
+
+                // Related projects (excluding current)
+                const others = siteData.projects?.filter(p => p.id !== projectId).slice(0, 3) || [];
+                document.getElementById('relatedGrid').innerHTML = others.map(p => `
+                    <a href="project.html?id=${p.id}" class="related-card">
+                        <img src="${p.image}" alt="${p.title}">
+                        <div class="info">
+                            <div class="cat">${p.category}</div>
+                            <div class="title">${p.title}</div>
+                        </div>
+                    </a>
+                `).join('');
+
+            } catch (e) {
+                console.error('Failed to load data:', e);
+                window.location.href = 'index.html';
+            }
+        }
+
+        function openLb(idx) {
+            lbIdx = idx;
+            document.getElementById('lbImg').src = lbImages[lbIdx];
+            document.getElementById('lbCounter').textContent = `${lbIdx + 1} / ${lbImages.length}`;
+            document.getElementById('lightbox').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLb() {
+            document.getElementById('lightbox').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function navLb(dir) {
+            lbIdx = (lbIdx + dir + lbImages.length) % lbImages.length;
+            document.getElementById('lbImg').src = lbImages[lbIdx];
+            document.getElementById('lbCounter').textContent = `${lbIdx + 1} / ${lbImages.length}`;
+        }
+
+        // Keyboard controls
+        document.addEventListener('keydown', e => {
+            if (!document.getElementById('lightbox').classList.contains('active')) return;
+            if (e.key === 'Escape') closeLb();
+            if (e.key === 'ArrowLeft') navLb(-1);
+            if (e.key === 'ArrowRight') navLb(1);
+        });
+
+        // Click backdrop to close
+        document.getElementById('lightbox').addEventListener('click', e => {
+            if (e.target.id === 'lightbox') closeLb();
+        });
+
+        loadData();
+    </script>
+</body>
+
+</html>

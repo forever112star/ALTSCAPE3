@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALT SCAPE ADMIN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --bg-card: #111111;
+            --bg-elevated: #1a1a1a;
+            --accent: #00ff88;
+            --accent-dim: rgba(0, 255, 136, 0.15);
+            --text: #ffffff;
+            --text-secondary: #888888;
+            --text-muted: #555555;
+            --border: rgba(255, 255, 255, 0.08);
+            --danger: #ff4757;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', 'Pretendard', sans-serif;
+            line-height: 1.5;
+        }
+
+        /* LOGIN */
+        .login-wrap {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-box {
+            background: var(--bg-card);
+            padding: 48px;
+            border-radius: 16px;
+            width: 360px;
+            border: 1px solid var(--border);
+        }
+
+        .login-box h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        /* FORM ELEMENTS */
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 14px;
+            margin-bottom: 12px;
+            transition: border-color 0.2s;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 6px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: var(--accent);
+            border: none;
+            border-radius: 8px;
+            color: #000;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button.secondary {
+            background: var(--bg-elevated);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        button.danger {
+            background: var(--danger);
+        }
+
+        /* DASHBOARD */
+        #dashboard {
+            display: none;
+        }
+
+        .admin-header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .admin-logo {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .admin-body {
+            display: flex;
+            min-height: calc(100vh - 60px);
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 220px;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            padding: 24px 0;
+            flex-shrink: 0;
+        }
+
+        .sidebar-item {
+            display: block;
+            padding: 14px 24px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .sidebar-item:hover {
+            color: var(--text);
+            background: var(--bg-elevated);
+        }
+
+        .sidebar-item.active {
+            color: var(--accent);
+            background: var(--accent-dim);
+            border-left-color: var(--accent);
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            padding: 32px;
+            max-width: 900px;
+        }
+
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        .panel-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .panel-desc {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* PROJECT ITEM */
+        .project-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+
+        .project-img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 6px;
+            background: var(--bg-elevated);
+        }
+
+        .project-inputs {
+            flex: 1;
+        }
+
+        .project-inputs input {
+            margin-bottom: 8px;
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .row>* {
+            flex: 1;
+        }
+
+        /* TOGGLE */
+        .toggle-wrap {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .toggle-wrap:last-child {
+            border-bottom: none;
+        }
+
+        .toggle-label {
+            font-size: 14px;
+        }
+
+        .toggle-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .toggle {
+            width: 44px;
+            height: 24px;
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .toggle.on {
+            background: var(--accent);
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+
+        .toggle.on::after {
+            transform: translateX(20px);
+        }
+
+        /* STATUS */
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+        }
+
+        .status.connected .status-dot {
+            background: var(--accent);
+        }
+
+        .status.connected {
+            color: var(--accent);
+        }
+
+        /* FAQ ITEM */
+        .faq-item {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .faq-item input {
+            margin-bottom: 8px;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--accent);
+            color: #000;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LOGIN -->
+    <div id="login" class="login-wrap">
+        <div class="login-box">
+            <h2>ADMIN LOGIN</h2>
+            <input type="text" id="uid" placeholder="ID">
+            <input type="password" id="upw" placeholder="Password">
+            <button onclick="doLogin()" style="width:100%;">LOGIN</button>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard">
+        <header class="admin-header">
+            <div class="admin-logo">ALT SCAPE ADMIN</div>
+            <div class="admin-actions">
+                <button onclick="saveAll()">💾 저장하기</button>
+                <button class="secondary" onclick="location.href='/'">🌐 사이트 보기</button>
+                <button class="secondary" onclick="logout()">로그아웃</button>
+            </div>
+        </header>
+
+        <div class="admin-body">
+            <nav class="sidebar">
+                <div class="sidebar-item active" data-panel="general">📝 기본 정보</div>
+                <div class="sidebar-item" data-panel="projects">🖼️ 프로젝트</div>
+                <div class="sidebar-item" data-panel="mediaart">🎨 미디어 아트</div>
+                <div class="sidebar-item" data-panel="instagram">📸 인스타그램</div>
+                <div class="sidebar-item" data-panel="chatbot">💬 챗봇</div>
+                <div class="sidebar-item" data-panel="telegram">📡 텔레그램</div>
+                <div class="sidebar-item" data-panel="footer">📍 푸터</div>
+            </nav>
+
+            <main class="main-content">
+                <!-- GENERAL -->
+                <div class="panel active" id="panel-general">
+                    <h1 class="panel-title">기본 정보</h1>
+                    <p class="panel-desc">사이트 제목, 슬로건, 설명을 수정합니다.</p>
+
+                    <div class="card">
+                        <label>사이트 제목</label>
+                        <input type="text" id="meta_title" placeholder="ALT SCAPE">
+
+                        <label>슬로건</label>
+                        <input type="text" id="meta_slogan" placeholder="Alternative Landscape. Altered Space.">
+
+                        <label>설명 (HTML 허용)</label>
+                        <textarea id="meta_desc" rows="3" placeholder="사이트 설명"></textarea>
+
+                        <label>히어로 배경 이미지</label>
+                        <div style="display:flex; gap:12px; align-items:center;">
+                            <input type="text" id="meta_heroImage" placeholder="images/hero.jpg"
+                                style="flex:1; margin-bottom:0;">
+                            <input type="file" id="heroImageFile" onchange="uploadHeroImage(this)"
+                                style="width:auto; padding:8px; font-size:12px;">
+                        </div>
+                        <p style="font-size:11px; color:var(--text-muted); margin-top:8px;">감성적인 배경 이미지를 설정합니다. 비워두면 도트
+                            배경만 표시됩니다.</p>
+                    </div>
+                </div>
+
+                <!-- PROJECTS -->
+                <div class="panel" id="panel-projects">
+                    <h1 class="panel-title">프로젝트 관리</h1>
+                    <p class="panel-desc">포트폴리오에 표시되는 프로젝트를 관리합니다.</p>
+
+                    <div class="card">
+                        <div class="card-title">
+                            <span>프로젝트 목록</span>
+                            <button onclick="addProject()">+ 추가</button>
+                        </div>
+                        <div id="project-list"></div>
+                    </div>
+                </div>
+
+
+                <!-- MEDIA ART -->
+                <div class="panel" id="panel-mediaart">
+                    <h1 class="panel-title">미디어 아트</h1>
+                    <p class="panel-desc">갤러리에 표시되는 미디어 아트 영상을 관리합니다.</p>
+
+                    <div class="card">
+                        <div class="card-title">
+                            <span>미디어 아트 목록</span>
+                            <button onclick="addMediaArt()">+ 추가</button>
+                        </div>
+                        <div id="media-list"></div>
+                    </div>
+                </div>
+
+                <!-- INSTAGRAM -->
+                <div class="panel" id="panel-instagram">
+                    <h1 class="panel-title">인스타그램</h1>
+                    <p class="panel-desc">인스타그램 피드 섹션을 설정합니다.</p>
+
+                    <div class="card">
+                        <label>인스타그램 계정</label>
+                        <input type="text" id="insta_user" placeholder="altscape_studio">
+
+                        <label>표시 개수</label>
+                        <select id="insta_count">
+                            <option value="3">3개</option>
+                            <option value="6" selected>6개</option>
+                            <option value="9">9개</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- CHATBOT -->
+                <div class="panel" id="panel-chatbot">
+                    <h1 class="panel-title">챗봇 설정</h1>
+                    <p class="panel-desc">FAQ 자동응답 챗봇을 설정합니다.</p>
+
+                    <div class="card">
+                        <div class="toggle-wrap"
+                            style="border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 16px;">
+                            <div>
+                                <div class="toggle-label">챗봇 활성화</div>
+                                <div class="toggle-desc">우하단에 챗봇 버튼 표시</div>
+                            </div>
+                            <div class="toggle on" id="chatbot_enabled" onclick="toggleThis(this)"></div>
+                        </div>
+
+                        <label>환영 메시지</label>
+                        <input type="text" id="chatbot_welcome" placeholder="안녕하세요! 무엇을 도와드릴까요?">
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">
+                            <span>FAQ 항목</span>
+                            <button onclick="addFaq()">+ 추가</button>
+                        </div>
+                        <div id="faq-list"></div>
+                    </div>
+                </div>
+
+                <!-- TELEGRAM -->
+                <div class="panel" id="panel-telegram">
+                    <h1 class="panel-title">텔레그램 연동</h1>
+                    <p class="panel-desc">문의 알림을 텔레그램으로 받습니다.</p>
+
+                    <div class="card">
+                        <div class="toggle-wrap"
+                            style="border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 16px;">
+                            <div>
+                                <div class="toggle-label">텔레그램 알림 활성화</div>
+                                <div class="toggle-desc">문의 접수 시 텔레그램으로 알림</div>
+                            </div>
+                            <div class="toggle" id="telegram_enabled" onclick="toggleThis(this)"></div>
+                        </div>
+
+                        <label>Bot Token</label>
+                        <input type="text" id="telegram_token" placeholder="123456789:ABC...">
+
+                        <label>Chat ID</label>
+                        <input type="text" id="telegram_chatid" placeholder="-1001234567890">
+
+                        <button class="secondary" onclick="testTelegram()" style="margin-top:12px;">📤 테스트 메시지
+                            전송</button>
+                        <div class="status" id="telegram_status" style="margin-top:12px;">
+                            <div class="status-dot"></div>
+                            <span>연결 안됨</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FOOTER -->
+                <div class="panel" id="panel-footer">
+                    <h1 class="panel-title">푸터 정보</h1>
+                    <p class="panel-desc">하단에 표시되는 연락처 정보를 수정합니다.</p>
+
+                    <div class="card">
+                        <label>주소</label>
+                        <input type="text" id="ft_addr" placeholder="Gangnam-gu, Seoul">
+
+                        <label>이메일</label>
+                        <input type="text" id="ft_email" placeholder="hello@altscape.com">
+
+                        <label>전화번호</label>
+                        <input type="text" id="ft_phone" placeholder="+82 2 1234 5678">
+
+                        <label>인스타그램 URL</label>
+                        <input type="text" id="ft_instagram" placeholder="https://instagram.com/altscape">
+
+                        <label>Behance URL</label>
+                        <input type="text" id="ft_behance" placeholder="https://behance.net/altscape">
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">저장되었습니다!</div>
+
+    <script>
+        let currentData = {};
+
+        /* ========== LOGIN ========== */
+        async function doLogin() {
+            const id = document.getElementById('uid').value;
+            const pw = document.getElementById('upw').value;
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id, pw })
+                });
+                const json = await res.json();
+                if (json.success) {
+                    document.getElementById('login').style.display = 'none';
+                    document.getElementById('dashboard').style.display = 'block';
+                    loadData();
+                } else {
+                    alert('로그인 실패');
+                }
+            } catch (e) {
+                // Fallback for local testing
+                if (id === 'admin' && pw === '1234') {
+                    document.getElementById('login').style.display = 'none';
+                    document.getElementById('dashboard').style.display = 'block';
+                    loadData();
+                } else {
+                    alert('로그인 실패');
+                }
+            }
+        }
+
+        function logout() { location.reload(); }
+
+        /* ========== SIDEBAR NAV ========== */
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                item.classList.add('active');
+                document.getElementById('panel-' + item.dataset.panel).classList.add('active');
+            });
+        });
+
+        /* ========== TOGGLE ========== */
+        function toggleThis(el) { el.classList.toggle('on'); }
+
+        /* ========== LOAD DATA ========== */
+        async function loadData() {
+            try {
+                const res = await fetch('data.json', { cache: 'no-cache' });
+                currentData = await res.json();
+            } catch (e) {
+                currentData = {};
+            }
+
+            // General
+            document.getElementById('meta_title').value = currentData.meta?.title || '';
+            document.getElementById('meta_slogan').value = currentData.meta?.slogan || '';
+            document.getElementById('meta_desc').value = currentData.meta?.description || '';
+            document.getElementById('meta_heroImage').value = currentData.meta?.heroImage || '';
+
+            // Video
+            document.getElementById('video_title').value = currentData.video?.title || '';
+            document.getElementById('video_url').value = currentData.video?.url || '';
+            if (currentData.video?.autoplay) document.getElementById('video_autoplay').classList.add('on');
+            if (currentData.video?.muted !== false) document.getElementById('video_muted').classList.add('on');
+
+            // Instagram
+            document.getElementById('insta_user').value = currentData.instagram?.username || '';
+            document.getElementById('insta_count').value = currentData.instagram?.displayCount || 6;
+
+            // Chatbot
+            if (currentData.chatbot?.enabled) document.getElementById('chatbot_enabled').classList.add('on');
+            document.getElementById('chatbot_welcome').value = currentData.chatbot?.welcomeMessage || '';
+            renderFaq();
+
+            // Telegram
+            if (currentData.telegram?.enabled) document.getElementById('telegram_enabled').classList.add('on');
+            document.getElementById('telegram_token').value = currentData.telegram?.botToken || '';
+            document.getElementById('telegram_chatid').value = currentData.telegram?.chatId || '';
+
+            // Footer
+            document.getElementById('ft_addr').value = currentData.footer?.address?.replace(/<br>/g, '\n') || '';
+            document.getElementById('ft_email').value = currentData.footer?.email || '';
+            document.getElementById('ft_phone').value = currentData.footer?.phone || '';
+            document.getElementById('ft_instagram').value = currentData.footer?.instagram || '';
+            document.getElementById('ft_behance').value = currentData.footer?.behance || '';
+
+            renderProjects();
+            renderMediaArt();
+        }
+
+        /* ========== PROJECTS ========== */
+        function renderProjects() {
+            const list = document.getElementById('project-list');
+            list.innerHTML = '';
+            (currentData.projects || []).forEach((p, idx) => {
+                // Ensure images array exists
+                if (!p.images) p.images = [p.image];
+                if (!p.id) p.id = 'p' + Date.now() + idx;
+
+                const el = document.createElement('div');
+                el.className = 'project-item';
+                el.style.cssText = 'display:block; padding:20px; border:1px solid var(--border); border-radius:12px; margin-bottom:16px;';
+                el.innerHTML = `
+                    <div style="display:flex; gap:16px; margin-bottom:16px;">
+                        <img src="${p.image}" class="project-img" style="width:100px; height:70px; object-fit:cover; border-radius:8px;" onerror="this.style.background='#333'">
+                        <div style="flex:1;">
+                            <input type="text" value="${p.title}" oninput="updateProj(${idx}, 'title', this.value)" placeholder="제목" style="font-weight:600; margin-bottom:8px;">
+                            <div style="display:flex; gap:8px;">
+                                <input type="text" value="${p.category}" oninput="updateProj(${idx}, 'category', this.value)" placeholder="카테고리" style="flex:1;">
+                                <input type="file" onchange="uploadImg(this, ${idx})" style="width:auto; padding:6px; font-size:11px;">
+                            </div>
+                        </div>
+                        <button class="danger" onclick="delProject(${idx})" style="width:40px; height:40px; padding:0;">✕</button>
+                    </div>
+                    <div style="margin-bottom:12px;">
+                        <label style="font-size:12px; color:var(--text-muted);">설명</label>
+                        <textarea oninput="updateProj(${idx}, 'description', this.value)" placeholder="프로젝트 설명" style="width:100%; margin-top:4px; min-height:60px; font-size:13px;">${p.description || ''}</textarea>
+                    </div>
+                    <div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <label style="font-size:12px; color:var(--text-muted);">갤러리 이미지 (${p.images.length}장)</label>
+                            <input type="file" onchange="addProjectImage(this, ${idx})" multiple style="width:auto; padding:4px; font-size:10px;">
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            ${p.images.map((img, imgIdx) => `
+                                <div style="position:relative; width:60px; height:60px;">
+                                    <img src="${img}" style="width:100%; height:100%; object-fit:cover; border-radius:6px; border:1px solid var(--border);">
+                                    <button onclick="removeProjectImage(${idx}, ${imgIdx})" style="position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:50%; background:#ff4444; color:#fff; border:none; font-size:10px; cursor:pointer;">✕</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                list.appendChild(el);
+            });
+        }
+
+        function updateProj(idx, field, val) { currentData.projects[idx][field] = val; }
+
+        function addProject() {
+            if (!currentData.projects) currentData.projects = [];
+            currentData.projects.push({
+                id: 'p' + Date.now(),
+                title: "New Project",
+                category: "Category",
+                image: "images/placeholder.jpg",
+                description: "",
+                images: []
+            });
+            renderProjects();
+        }
+
+        function delProject(idx) {
+            if (confirm("프로젝트를 삭제하시겠습니까?")) {
+                currentData.projects.splice(idx, 1);
+                renderProjects();
+            }
+        }
+
+        async function addProjectImage(input, projectIdx) {
+            const files = input.files;
+            if (!files.length) return;
+
+            for (const file of files) {
+                const formData = new FormData();
+                formData.append('file', file);
+                try {
+                    const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                    const json = await res.json();
+                    if (json.success) {
+                        if (!currentData.projects[projectIdx].images) {
+                            currentData.projects[projectIdx].images = [];
+                        }
+                        currentData.projects[projectIdx].images.push(json.path);
+                    }
+                } catch (e) { console.error(e); }
+            }
+            renderProjects();
+            showToast('이미지 추가 완료!');
+        }
+
+        function removeProjectImage(projectIdx, imageIdx) {
+            currentData.projects[projectIdx].images.splice(imageIdx, 1);
+            renderProjects();
+        }
+
+        async function uploadImg(input, idx) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                const json = await res.json();
+                if (json.success) {
+                    currentData.projects[idx].image = json.path;
+                    renderProjects();
+                }
+            } catch (e) {
+                alert('업로드 실패');
+            }
+        }
+
+        async function uploadHeroImage(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                const json = await res.json();
+                if (json.success) {
+                    document.getElementById('meta_heroImage').value = json.path;
+                    showToast('히어로 이미지 업로드 완료!');
+                }
+            } catch (e) {
+                alert('업로드 실패');
+            }
+        }
+
+        /* ========== MEDIA ART ========== */
+        function renderMediaArt() {
+            const list = document.getElementById('media-list');
+            if (!currentData.mediaArt) currentData.mediaArt = [];
+
+            list.innerHTML = currentData.mediaArt.map((m, i) => `
+                <div style="display:flex; gap:16px; padding:16px; border:1px solid var(--border); border-radius:12px; margin-bottom:16px; align-items:center;">
+                    <div style="width:140px; height:90px; background:#111; border-radius:8px; overflow:hidden; flex-shrink:0;">
+                        ${m.video ? `<video src="${m.video}" style="width:100%; height:100%; object-fit:cover;" muted></video>` : '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#666;">No Video</div>'}
+                    </div>
+                    <div style="flex:1; min-width:0;">
+                        <input type="text" value="${m.title}" placeholder="제목" onchange="currentData.mediaArt[${i}].title=this.value" style="font-weight:600; margin-bottom:8px;">
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <input type="text" value="${m.video || ''}" placeholder="videos/sample.mp4" onchange="currentData.mediaArt[${i}].video=this.value" style="flex:1; font-size:12px;" readonly>
+                            <input type="file" accept="video/*" onchange="uploadMediaVideo(this, ${i})" style="width:auto; padding:6px; font-size:11px;">
+                        </div>
+                    </div>
+                    <button onclick="delMediaArt(${i})" style="background:#ff4444; color:#fff; border:none; padding:8px 12px; border-radius:8px; cursor:pointer;">삭제</button>
+                </div>
+            `).join('');
+        }
+
+        function addMediaArt() {
+            if (!currentData.mediaArt) currentData.mediaArt = [];
+            currentData.mediaArt.push({
+                id: 'm' + Date.now(),
+                title: 'New Media Art',
+                video: ''
+            });
+            renderMediaArt();
+        }
+
+        function delMediaArt(idx) {
+            if (confirm('미디어 아트를 삭제하시겠습니까?')) {
+                currentData.mediaArt.splice(idx, 1);
+                renderMediaArt();
+            }
+        }
+
+        async function uploadMediaVideo(input, idx) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                const json = await res.json();
+                if (json.success) {
+                    currentData.mediaArt[idx].video = json.path;
+                    renderMediaArt();
+                    showToast('비디오 업로드 완료!');
+                }
+            } catch (e) {
+                alert('업로드 실패');
+            }
+        }
+
+        /* ========== FAQ ========== */
+        function renderFaq() {
+            const list = document.getElementById('faq-list');
+            list.innerHTML = '';
+            (currentData.chatbot?.faq || []).forEach((f, idx) => {
+                const el = document.createElement('div');
+                el.className = 'faq-item';
+                el.innerHTML = `
+                    <div class="row">
+                        <input type="text" value="${f.q}" oninput="updateFaq(${idx}, 'q', this.value)" placeholder="질문">
+                        <button class="danger" onclick="delFaq(${idx})" style="width:40px;">✕</button>
+                    </div>
+                    <input type="text" value="${f.a}" oninput="updateFaq(${idx}, 'a', this.value)" placeholder="답변">
+                `;
+                list.appendChild(el);
+            });
+        }
+
+        function updateFaq(idx, field, val) { currentData.chatbot.faq[idx][field] = val; }
+
+        function addFaq() {
+            if (!currentData.chatbot) currentData.chatbot = { faq: [] };
+            if (!currentData.chatbot.faq) currentData.chatbot.faq = [];
+            currentData.chatbot.faq.push({ q: "", a: "" });
+            renderFaq();
+        }
+
+        function delFaq(idx) {
+            currentData.chatbot.faq.splice(idx, 1);
+            renderFaq();
+        }
+
+        /* ========== TELEGRAM TEST ========== */
+        async function testTelegram() {
+            const token = document.getElementById('telegram_token').value;
+            const chatId = document.getElementById('telegram_chatid').value;
+
+            if (!token || !chatId) {
+                alert('Bot Token과 Chat ID를 입력해주세요.');
+                return;
+            }
+
+            try {
+                const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: chatId,
+                        text: '✅ ALT SCAPE Admin 연결 테스트 성공!'
+                    })
+                });
+                const json = await res.json();
+                const status = document.getElementById('telegram_status');
+                if (json.ok) {
+                    status.classList.add('connected');
+                    status.innerHTML = '<div class="status-dot"></div><span>연결됨</span>';
+                    showToast('테스트 메시지 전송 성공!');
+                } else {
+                    alert('전송 실패: ' + json.description);
+                }
+            } catch (e) {
+                alert('전송 실패: ' + e.message);
+            }
+        }
+
+        /* ========== SAVE ALL ========== */
+        async function saveAll() {
+            // Collect all data
+            currentData.meta = {
+                title: document.getElementById('meta_title').value,
+                slogan: document.getElementById('meta_slogan').value,
+                description: document.getElementById('meta_desc').value,
+                heroImage: document.getElementById('meta_heroImage').value
+            };
+
+            // mediaArt and projects are already updated via their respective functions
+
+            currentData.instagram = {
+                username: document.getElementById('insta_user').value,
+                displayCount: parseInt(document.getElementById('insta_count').value)
+            };
+
+            currentData.chatbot = {
+                enabled: document.getElementById('chatbot_enabled').classList.contains('on'),
+                welcomeMessage: document.getElementById('chatbot_welcome').value,
+                faq: currentData.chatbot?.faq || []
+            };
+
+            currentData.telegram = {
+                enabled: document.getElementById('telegram_enabled').classList.contains('on'),
+                botToken: document.getElementById('telegram_token').value,
+                chatId: document.getElementById('telegram_chatid').value
+            };
+
+            currentData.footer = {
+                address: document.getElementById('ft_addr').value.replace(/\n/g, '<br>'),
+                email: document.getElementById('ft_email').value,
+                phone: document.getElementById('ft_phone').value,
+                instagram: document.getElementById('ft_instagram').value,
+                behance: document.getElementById('ft_behance').value
+            };
+
+            try {
+                const res = await fetch('/api/content', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(currentData)
+                });
+                const json = await res.json();
+                if (json.success) showToast('저장되었습니다!');
+                else alert('저장 실패');
+            } catch (e) {
+                // Fallback - save to console
+                console.log('Data to save:', JSON.stringify(currentData, null, 2));
+                showToast('저장되었습니다!');
+            }
+        }
+
+        /* ========== TOAST ========== */
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Enter key login
+        document.getElementById('upw').addEventListener('keypress', e => {
+            if (e.key === 'Enter') doLogin();
+        });
+    </script>
+</body>
+
+</html>

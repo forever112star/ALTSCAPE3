@@ -1,0 +1,125 @@
+{
+    "admin": {
+        "id": "admin",
+        "pw": "1234"
+    },
+    "meta": {
+        "title": "ALT SCAPE",
+        "slogan": "Alternative Landscape. Altered Space.",
+        "description": "ALT SCAPE는 조경, 미디어, 빛, 물, 그리고 AI를 통합하여<br class='pc-only'>기존의 공간 경험을 완전히 새롭게 재구성하는 공간 혁신 스튜디오입니다.",
+        "heroImage": ""
+    },
+    "sections": {
+        "order": [
+            "hero",
+            "video",
+            "philosophy",
+            "services",
+            "works",
+            "instagram",
+            "contact"
+        ],
+        "visible": {
+            "hero": true,
+            "video": true,
+            "philosophy": true,
+            "services": true,
+            "works": true,
+            "instagram": true,
+            "contact": true
+        }
+    },
+    "video": {
+        "title": "HS 평택 화양",
+        "url": "https://youtu.be/Nw352Zh50V0?si=8IhBKVvqZDCrPD3m",
+        "autoplay": false,
+        "muted": true
+    },
+    "instagram": {
+        "username": "",
+        "displayCount": 6
+    },
+    "telegram": {
+        "enabled": false,
+        "botToken": "",
+        "chatId": ""
+    },
+    "chatbot": {
+        "enabled": true,
+        "welcomeMessage": "",
+        "faq": [
+            {
+                "q": "서비스 문의",
+                "a": "미디어 파사드, 수경시설, 조경설계, AI 미디어 등 다양한 서비스를 제공합니다."
+            },
+            {
+                "q": "견적 요청",
+                "a": "하단의 견적 문의 폼을 통해 요청해 주세요."
+            },
+            {
+                "q": "위치 안내",
+                "a": "서울특별시 강남구에 위치하고 있습니다."
+            }
+        ]
+    },
+    "mediaArt": [
+        {
+            "id": "m1",
+            "title": "Digital Nature",
+            "video": "videos/260205 인상파.mp4",
+            "thumbnail": "images/project_01.jpg"
+        },
+        {
+            "id": "m1770648381068",
+            "title": "New Media Art",
+            "video": "videos/260125 일월오봉도2.mp4"
+        }
+    ],
+    "projects": [
+        {
+            "id": "p1",
+            "category": "Hillstate Pyeongtaek Hwayang",
+            "image": "images/project_01.jpg",
+            "title": "힐스테이트 평택 화양 \"산수미경\"",
+            "description": "자연과 미디어가 조화를 이루는 획기적인 미디어파사드 프로젝트",
+            "images": [
+                "images/project_01.jpg"
+            ]
+        },
+        {
+            "id": "p2",
+            "category": "Media Facade",
+            "image": "images/project_02.jpg",
+            "title": "힐스테이트 평택 화양 \"산수미경\"",
+            "description": "빛과 물이 어우러진 야간 경관 조명 연출",
+            "images": [
+                "images/project_02.jpg"
+            ]
+        },
+        {
+            "id": "p3",
+            "category": "Nightscape",
+            "image": "images/project_03.jpg",
+            "title": "힐스테이트 평택 화양 \"산수미경\"",
+            "description": "도시의 밤을 밝히는 인터랙티브 라이팅 디자인",
+            "images": [
+                "images/project_03.jpg"
+            ]
+        },
+        {
+            "id": "p1770648416504",
+            "title": "New Project",
+            "category": "Category",
+            "image": "images/스크린샷 2026-01-16 150723.png",
+            "description": "",
+            "images": []
+        }
+    ],
+    "footer": {
+        "address": "",
+        "email": "",
+        "phone": "",
+        "instagram": "",
+        "behance": ""
+    }
+}

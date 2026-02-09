@@ -1,0 +1,1964 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ALT SCAPE</title>
+
+    <!-- SEO -->
+    <meta name="description" content="ALT SCAPE — 조경, 미디어, 빛, 물, AI를 통합한 공간 혁신 스튜디오" />
+    <meta property="og:title" content="ALT SCAPE" />
+    <meta property="og:description" content="Alternative Landscape. Altered Space." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="images/og.jpg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --bg-card: #111111;
+            --bg-elevated: #1a1a1a;
+            --text: #ffffff;
+            --text-secondary: #888888;
+            --text-muted: #555555;
+            --accent: #00ff88;
+            --accent-dim: rgba(0, 255, 136, 0.15);
+            --border: rgba(255, 255, 255, 0.08);
+            --container: 1200px;
+            --radius: 16px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Canvas Background */
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .kr {
+            font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+            word-break: keep-all;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        img {
+            max-width: 100%;
+            display: block;
+        }
+
+        /* Container */
+        .container {
+            max-width: var(--container);
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom Cursor */
+        #cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 1.5px solid rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            transition: width 0.15s, height 0.15s, border-color 0.15s;
+            display: none;
+        }
+
+        #cursor.hover {
+            width: 40px;
+            height: 40px;
+            border-color: var(--accent);
+        }
+
+        @media (pointer: fine) {
+            body {
+                cursor: none;
+            }
+
+            #cursor {
+                display: block;
+            }
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 20px 0;
+            transition: background 0.3s, padding 0.3s;
+        }
+
+        nav.scrolled {
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+        }
+
+        .menu {
+            display: flex;
+            gap: 32px;
+        }
+
+        .menu a {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: color 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .menu a:hover {
+            color: var(--accent);
+        }
+
+        .menu-btn {
+            display: none;
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 10px 16px;
+            color: var(--text);
+            font-size: 12px;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            border-radius: 999px;
+        }
+
+        /* Mobile Drawer */
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: min(380px, 85vw);
+            height: 100vh;
+            background: var(--bg-card);
+            z-index: 1100;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .drawer.open {
+            transform: translateX(0);
+        }
+
+        .drawer-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .drawer-close {
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            color: var(--text);
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .drawer a {
+            display: block;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .drawer a:hover {
+            border-color: var(--accent);
+            color: var(--text);
+        }
+
+        .backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1050;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* HERO - Modern Minimal */
+        #hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 120px 24px 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+        }
+
+        .hero-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.3;
+        }
+
+        .hero-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(10, 10, 10, 0.4), var(--bg));
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-eyebrow {
+            font-size: 12px;
+            letter-spacing: 0.3em;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+
+        .hero-title {
+            font-size: clamp(40px, 10vw, 120px);
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            line-height: 1;
+            margin-bottom: 32px;
+        }
+
+        .hero-sub {
+            font-size: 16px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            line-height: 1.8;
+            margin: 0 auto;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            font-size: 11px;
+            letter-spacing: 0.1em;
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 40px;
+            background: linear-gradient(to bottom, var(--text-muted), transparent);
+        }
+
+        /* MEDIA ART GALLERY */
+        #media-art {
+            padding: 120px 0;
+            background: var(--bg-card);
+        }
+
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+        }
+
+        .media-card {
+            position: relative;
+            aspect-ratio: 16/9;
+            background: var(--bg);
+            border-radius: var(--radius);
+            overflow: hidden;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            transition: border-color 0.3s, transform 0.3s;
+        }
+
+        .media-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .media-card img,
+        .media-card video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .media-card .play-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.3);
+            opacity: 1;
+            transition: opacity 0.3s;
+        }
+
+        .media-card:hover .play-overlay {
+            opacity: 0.8;
+        }
+
+        .play-overlay .play-icon {
+            width: 64px;
+            height: 64px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .play-overlay .play-icon::after {
+            content: '';
+            width: 0;
+            height: 0;
+            border-left: 18px solid #fff;
+            border-top: 11px solid transparent;
+            border-bottom: 11px solid transparent;
+            margin-left: 4px;
+        }
+
+        .media-card .media-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+        }
+
+        .media-card .media-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: #fff;
+        }
+
+        /* Watermark */
+        .media-card .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            color: rgba(255, 255, 255, 0.15);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .media-card.playing .watermark {
+            opacity: 1;
+        }
+
+        /* Disable right-click/download */
+        .media-card video {
+            pointer-events: none;
+        }
+
+        /* PHILOSOPHY */
+        #philosophy {
+            padding: 140px 0;
+        }
+
+        .philo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .philo-label {
+            font-size: 12px;
+            color: var(--accent);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+
+        .philo-title {
+            font-size: clamp(32px, 4vw, 56px);
+            font-weight: 300;
+            line-height: 1.2;
+            margin-bottom: 32px;
+        }
+
+        .philo-title strong {
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .philo-text {
+            font-size: 16px;
+            color: var(--text-secondary);
+            line-height: 1.9;
+        }
+
+        /* SERVICES */
+        #services {
+            padding: 140px 0;
+            background: var(--bg-card);
+        }
+
+        .sec-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .sec-label {
+            font-size: 12px;
+            color: var(--accent);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .sec-title {
+            font-size: 40px;
+            font-weight: 300;
+        }
+
+        .svc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .svc-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 40px 28px;
+            transition: border-color 0.3s, transform 0.3s;
+        }
+
+        .svc-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .svc-num {
+            font-size: 12px;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        .svc-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+
+        .svc-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* WORKS */
+        #works {
+            padding: 140px 0;
+        }
+
+        .works-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+        }
+
+        .work-card {
+            position: relative;
+            aspect-ratio: 16/10;
+            overflow: hidden;
+            border-radius: var(--radius);
+            cursor: pointer;
+            border: 1px solid var(--border);
+            transition: border-color 0.3s, transform 0.3s;
+        }
+
+        .work-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .work-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .work-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .work-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 40px 32px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+        }
+
+        .work-cat {
+            font-size: 12px;
+            color: var(--accent);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .work-title {
+            font-size: 22px;
+            font-weight: 500;
+        }
+
+        /* INSTAGRAM */
+        #instagram {
+            padding: 140px 0;
+            background: var(--bg-card);
+        }
+
+        .insta-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+        }
+
+        .insta-item {
+            aspect-ratio: 1;
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .insta-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s;
+        }
+
+        .insta-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .insta-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: var(--text-muted);
+        }
+
+        .insta-link {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .insta-link a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            padding: 12px 24px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        .insta-link a:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* CONTACT FORM */
+        #contact-form {
+            padding: 140px 0;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 80px;
+        }
+
+        .contact-info h3 {
+            font-size: 32px;
+            font-weight: 300;
+            margin-bottom: 24px;
+        }
+
+        .contact-info p {
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            line-height: 1.8;
+        }
+
+        .contact-detail {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .contact-detail strong {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .form-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 48px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--accent);
+            border: none;
+            border-radius: var(--radius-sm);
+            color: #000;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .submit-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* CHATBOT */
+        .chatbot-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 900;
+            box-shadow: 0 4px 20px rgba(0, 255, 136, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .chatbot-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .chatbot-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: #000;
+        }
+
+        /* Admin Button */
+        .admin-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 96px;
+            width: 40px;
+            height: 40px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 3000;
+            transition: transform 0.2s, border-color 0.2s;
+            opacity: 0.8;
+        }
+
+        .admin-btn:hover {
+            transform: scale(1.05);
+            border-color: var(--accent);
+            opacity: 1;
+        }
+
+        .admin-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: #fff;
+        }
+
+        /* Custom Cursor */
+        #cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            border: 1px solid var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            transition: width 0.3s, height 0.3s, background 0.3s;
+            mix-blend-mode: difference;
+            display: none;
+        }
+
+        @media (pointer: fine) {
+            #cursor {
+                display: block;
+            }
+        }
+
+        #cursor.hover {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.1);
+            border-color: transparent;
+        }
+
+        .chatbot-window {
+            position: fixed;
+            bottom: 96px;
+            right: 24px;
+            width: 360px;
+            max-height: 480px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            z-index: 900;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chatbot-window.open {
+            display: flex;
+        }
+
+        .chat-header {
+            padding: 16px 20px;
+            background: var(--bg-elevated);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h4 {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .chat-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chat-msg {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .chat-msg.bot {
+            background: var(--bg-elevated);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-msg.user {
+            background: var(--accent);
+            color: #000;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .chat-opt-btn {
+            padding: 10px 16px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            cursor: pointer;
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        .chat-opt-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* LIGHTBOX */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox-content {
+            position: relative;
+            max-width: 90vw;
+            max-height: 90vh;
+        }
+
+        .lightbox-content img,
+        .lightbox-content video {
+            max-width: 90vw;
+            max-height: 80vh;
+            object-fit: contain;
+            border-radius: var(--radius);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 2001;
+            transition: background 0.2s;
+        }
+
+        .lightbox-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 56px;
+            height: 56px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .lightbox-nav:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .lightbox-prev {
+            left: 24px;
+        }
+
+        .lightbox-next {
+            right: 24px;
+        }
+
+        .lightbox-info {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            color: #fff;
+        }
+
+        .lightbox-title {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .lightbox-counter {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        /* FOOTER */
+        footer {
+            padding: 80px 0 40px;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 60px;
+            margin-bottom: 60px;
+        }
+
+        .footer-logo {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            margin-bottom: 16px;
+        }
+
+        .footer-desc {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .footer-title {
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .footer-link {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 12px;
+            transition: color 0.2s;
+        }
+
+        .footer-link:hover {
+            color: var(--accent);
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .svc-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .works-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .insta-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            #media-art,
+            #philosophy,
+            #services,
+            #works,
+            #instagram,
+            #contact-form {
+                padding: 80px 0;
+            }
+
+            .media-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 16px;
+            }
+
+            .menu {
+                display: none;
+            }
+
+            .menu-btn {
+                display: block;
+            }
+
+            #hero {
+                padding: 100px 16px 60px;
+                min-height: 100svh;
+            }
+
+            .hero-title {
+                font-size: clamp(32px, 12vw, 60px);
+                margin-bottom: 24px;
+            }
+
+            .hero-sub {
+                font-size: 14px;
+            }
+
+            .scroll-hint {
+                bottom: 24px;
+            }
+
+            .sec-header {
+                margin-bottom: 40px;
+            }
+
+            .sec-title {
+                font-size: 28px;
+            }
+
+            .philo-grid {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+
+            .philo-title {
+                font-size: 28px;
+            }
+
+            .philo-text {
+                font-size: 14px;
+            }
+
+            .svc-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .svc-card {
+                padding: 28px 20px;
+            }
+
+            .works-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .work-card {
+                aspect-ratio: 16/12;
+            }
+
+            .insta-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 4px;
+            }
+
+            .contact-grid {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+
+            .contact-info h3 {
+                font-size: 24px;
+            }
+
+            .form-card {
+                padding: 24px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+            }
+
+            .chatbot-btn {
+                width: 48px;
+                height: 48px;
+                bottom: 16px;
+                right: 16px;
+            }
+
+            .chatbot-btn svg {
+                width: 20px;
+                height: 20px;
+            }
+
+            .chatbot-window {
+                width: calc(100vw - 32px);
+                right: 16px;
+                bottom: 80px;
+                max-height: 60vh;
+            }
+
+            .chat-options {
+                flex-direction: column;
+            }
+
+            .chat-opt-btn {
+                width: 100%;
+                text-align: center;
+            }
+
+            .admin-btn {
+                width: 36px;
+                height: 36px;
+                bottom: 16px;
+                right: 72px;
+            }
+
+            .admin-btn svg {
+                width: 16px;
+                height: 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: clamp(28px, 14vw, 48px);
+                letter-spacing: 0.1em;
+            }
+
+            .svc-title {
+                font-size: 16px;
+            }
+
+            .work-info {
+                padding: 20px 16px;
+            }
+
+            .work-title {
+                font-size: 16px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .reveal {
+                opacity: 1;
+                transform: none;
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="bgCanvas"></canvas>
+    <div id="cursor"></div>
+
+    <!-- Drawer -->
+    <div class="backdrop" id="backdrop"></div>
+    <aside class="drawer" id="drawer">
+        <div class="drawer-top">
+            <span class="logo">ALT SCAPE</span>
+            <button class="drawer-close" id="drawerClose">✕</button>
+        </div>
+        <a href="#philosophy" class="drawer-link">Philosophy</a>
+        <a href="#services" class="drawer-link">Services</a>
+        <a href="#works" class="drawer-link">Works</a>
+        <a href="#instagram" class="drawer-link">Instagram</a>
+        <a href="#contact-form" class="drawer-link">Contact</a>
+    </aside>
+
+    <!-- NAV -->
+    <nav id="navbar">
+        <div class="container nav-inner">
+            <a href="#" class="logo">ALT SCAPE</a>
+            <div class="menu">
+                <a href="#philosophy">Philosophy</a>
+                <a href="#services">Services</a>
+                <a href="#works">Works</a>
+                <a href="#instagram">Instagram</a>
+                <a href="#contact-form">Contact</a>
+            </div>
+            <button class="menu-btn" id="menuBtn">MENU</button>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section id="hero">
+        <div class="hero-bg" id="heroBg">
+            <!-- Hero image set via admin or data.json -->
+        </div>
+        <div class="hero-content">
+            <div class="hero-eyebrow">Spatial Innovation Studio</div>
+            <h1 class="hero-title" id="title">ALT SCAPE</h1>
+            <p class="hero-sub kr" id="heroDesc">
+                조경, 미디어, 빛, 물, 그리고 AI를 통합하여<br>
+                공간 경험을 완전히 새롭게 재구성합니다.
+            </p>
+        </div>
+        <div class="scroll-hint">
+            <span>SCROLL</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- MEDIA ART -->
+    <section id="media-art" class="reveal">
+        <div class="container">
+            <div class="sec-header">
+                <div class="sec-label">Media Art</div>
+                <h2 class="sec-title">Interactive Artworks</h2>
+            </div>
+            <div class="media-grid" id="mediaGrid">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- PHILOSOPHY -->
+    <section id="philosophy" class="reveal">
+        <div class="container">
+            <div class="philo-grid">
+                <div>
+                    <div class="philo-label">Philosophy</div>
+                    <h2 class="philo-title">
+                        Landscape is<br>no longer static.<br>It <strong>Evolves</strong>.
+                    </h2>
+                </div>
+                <div class="philo-text kr">
+                    ALT SCAPE는 자연의 구조와 디지털 기술을 결합하여 정적인 공간을 살아있는 시스템으로 전환합니다.<br><br>
+                    <strong style="color:#fff;">살아있는 표면 (Living Surface)</strong><br>
+                    빛은 흐르고, 물은 반응하며, 공간은 매 순간 새로운 표정을 짓습니다. 우리는 조경을 단순한 장식이 아닌, 사람과 소통하는 하나의 인터페이스로 정의합니다.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="services" class="reveal">
+        <div class="container">
+            <div class="sec-header">
+                <div class="sec-label">Our Services</div>
+                <h2 class="sec-title">Integrated Spatial Solutions</h2>
+            </div>
+            <div class="svc-grid">
+                <div class="svc-card">
+                    <div class="svc-num">01</div>
+                    <h3 class="svc-title">Media Facade &<br>Digital Landscape</h3>
+                    <p class="svc-desc kr">AI 기반 생성 기술과 미디어 파사드를 통해 건축과 조경을 통합된 살아있는 표면으로 만듭니다.</p>
+                </div>
+                <div class="svc-card">
+                    <div class="svc-num">02</div>
+                    <h3 class="svc-title">Water Feature &<br>Kinetic Installation</h3>
+                    <p class="svc-desc kr">물과 빛, 움직임을 결합하여 공간에 시간성과 감각적 깊이를 부여합니다.</p>
+                </div>
+                <div class="svc-card">
+                    <div class="svc-num">03</div>
+                    <h3 class="svc-title">Landscape<br>Architecture</h3>
+                    <p class="svc-desc kr">자연의 구조를 기반으로 지속가능하고 미래지향적인 프리미엄 조경 공간을 설계합니다.</p>
+                </div>
+                <div class="svc-card">
+                    <div class="svc-num">04</div>
+                    <h3 class="svc-title">AI Generated<br>Environmental Media</h3>
+                    <p class="svc-desc kr">환경 데이터에 반응하여 공간의 분위기를 스스로 변화시키는 AI 미디어 시스템입니다.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WORKS -->
+    <section id="works" class="reveal">
+        <div class="container">
+            <div class="sec-header">
+                <div class="sec-label">Selected Works</div>
+                <h2 class="sec-title">Featured Projects</h2>
+            </div>
+            <div class="works-grid" id="worksGrid">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- INSTAGRAM -->
+    <section id="instagram" class="reveal">
+        <div class="container">
+            <div class="sec-header">
+                <div class="sec-label">Follow Us</div>
+                <h2 class="sec-title">@<span id="instaUser">altscape_studio</span></h2>
+            </div>
+            <div class="insta-grid" id="instaGrid">
+                <!-- Placeholders -->
+                <div class="insta-item">
+                    <div class="insta-placeholder">📷</div>
+                </div>
+                <div class="insta-item">
+                    <div class="insta-placeholder">📷</div>
+                </div>
+                <div class="insta-item">
+                    <div class="insta-placeholder">📷</div>
+                </div>
+                <div class="insta-item">
+                    <div class="insta-placeholder">📷</div>
+                </div>
+                <div class="insta-item">
+                    <div class="insta-placeholder">📷</div>
+                </div>
+                <div class="insta-item">
+                    <div class="insta-placeholder">📷</div>
+                </div>
+            </div>
+            <div class="insta-link">
+                <a href="#" id="instaLink" target="_blank">
+                    <span>View on Instagram</span>
+                    <span>→</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT FORM -->
+    <section id="contact-form" class="reveal">
+        <div class="container">
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <h3>Get in Touch</h3>
+                    <p class="kr">프로젝트 문의나 협업 제안이 있으시면 언제든지 연락해 주세요. 빠른 시일 내에 답변드리겠습니다.</p>
+                    <div class="contact-detail"><strong>Email</strong><br><span
+                            id="contactEmail">hello@altscape.com</span></div>
+                    <div class="contact-detail"><strong>Phone</strong><br><span id="contactPhone">+82 2 1234 5678</span>
+                    </div>
+                    <div class="contact-detail"><strong>Address</strong><br><span id="contactAddr">Gangnam-gu,
+                            Seoul</span></div>
+                </div>
+                <div class="form-card">
+                    <form id="inquiryForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Name</label>
+                                <input type="text" name="name" required placeholder="홍길동">
+                            </div>
+                            <div class="form-group">
+                                <label>Company</label>
+                                <input type="text" name="company" placeholder="회사명 (선택)">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" name="email" required placeholder="email@example.com">
+                            </div>
+                            <div class="form-group">
+                                <label>Phone</label>
+                                <input type="tel" name="phone" placeholder="010-0000-0000">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Service Interest</label>
+                            <select name="service">
+                                <option value="">선택해주세요</option>
+                                <option value="facade">Media Facade</option>
+                                <option value="water">Water Feature</option>
+                                <option value="landscape">Landscape Architecture</option>
+                                <option value="ai">AI Media</option>
+                                <option value="other">기타</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Message</label>
+                            <textarea name="message" required placeholder="프로젝트 개요나 문의 내용을 적어주세요"></textarea>
+                        </div>
+                        <button type="submit" class="submit-btn">문의하기</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-logo">ALT SCAPE</div>
+                    <p class="footer-desc kr">공간의 경계를 허무는 새로운 시도.<br>ALT SCAPE는 공간 혁신 스튜디오입니다.</p>
+                </div>
+                <div>
+                    <div class="footer-title">Office</div>
+                    <span class="footer-link" id="footerAddr">Gangnam-gu, Seoul<br>Republic of Korea</span>
+                </div>
+                <div>
+                    <div class="footer-title">Contact</div>
+                    <a href="#" class="footer-link" id="footerEmail">hello@altscape.com</a>
+                    <span class="footer-link" id="footerPhone">+82 2 1234 5678</span>
+                </div>
+                <div>
+                    <div class="footer-title">Social</div>
+                    <a href="#" class="footer-link" id="footerInsta">Instagram</a>
+                    <a href="#" class="footer-link" id="footerBehance">Behance</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2026 ALT SCAPE Inc.</span>
+                <span>Privacy Policy</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- CHATBOT -->
+    <div class="chatbot-btn" id="chatbotBtn">
+        <svg viewBox="0 0 24 24">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
+        </svg>
+    </div>
+    <div class="chatbot-window" id="chatbotWindow">
+        <div class="chat-header">
+            <h4>ALT SCAPE</h4>
+            <button class="chat-close" id="chatClose">✕</button>
+        </div>
+        <div class="chat-body" id="chatBody">
+            <div class="chat-msg bot" id="chatWelcome">안녕하세요! ALT SCAPE입니다. 무엇을 도와드릴까요?</div>
+        </div>
+        <div class="chat-options" id="chatOptions">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <!-- ADMIN BUTTON -->
+    <a href="admin.html" class="admin-btn" title="관리자">
+        <svg viewBox="0 0 24 24">
+            <path
+                d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+        </svg>
+    </a>
+
+    <!-- LIGHTBOX -->
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox-close" id="lbClose">✕</button>
+        <button class="lightbox-nav lightbox-prev" id="lbPrev">‹</button>
+        <button class="lightbox-nav lightbox-next" id="lbNext">›</button>
+        <div class="lightbox-content" id="lbContent">
+            <!-- Image or video goes here -->
+        </div>
+        <div class="lightbox-info">
+            <div class="lightbox-title" id="lbTitle"></div>
+            <div class="lightbox-counter" id="lbCounter"></div>
+        </div>
+    </div>
+
+    <script>
+        /* ========== CURSOR ========== */
+        const cursor = document.getElementById('cursor');
+        if (window.matchMedia('(pointer: fine)').matches) {
+            document.addEventListener('mousemove', e => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+            });
+            document.querySelectorAll('a, button, .work-card, .svc-card, .insta-item').forEach(el => {
+                el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+            });
+        }
+
+        /* ========== MOBILE DRAWER ========== */
+        const menuBtn = document.getElementById('menuBtn');
+        const drawer = document.getElementById('drawer');
+        const backdrop = document.getElementById('backdrop');
+        const drawerClose = document.getElementById('drawerClose');
+
+        function openDrawer() { drawer.classList.add('open'); backdrop.classList.add('open'); }
+        function closeDrawer() { drawer.classList.remove('open'); backdrop.classList.remove('open'); }
+
+        menuBtn?.addEventListener('click', openDrawer);
+        drawerClose?.addEventListener('click', closeDrawer);
+        backdrop?.addEventListener('click', closeDrawer);
+        document.querySelectorAll('.drawer-link').forEach(a => a.addEventListener('click', closeDrawer));
+
+        /* ========== NAV SCROLL ========== */
+        const nav = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            nav.classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        /* ========== REVEAL ========== */
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('active'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        /* ========== LOAD DATA ========== */
+        let siteData = {};
+
+        async function loadData() {
+            try {
+                const res = await fetch('data.json', { cache: 'no-cache' });
+                siteData = await res.json();
+                applyData();
+            } catch (e) { console.warn('Failed to load data:', e); }
+        }
+
+        function applyData() {
+            // Meta
+            if (siteData.meta) {
+                document.getElementById('title').textContent = siteData.meta.title || 'ALT SCAPE';
+                document.getElementById('heroDesc').innerHTML = siteData.meta.description || '';
+
+                // Hero Image
+                if (siteData.meta.heroImage) {
+                    const heroBg = document.getElementById('heroBg');
+                    heroBg.innerHTML = `<img src="${siteData.meta.heroImage}" alt="Hero Background">`;
+                }
+            }
+
+            // Media Art Gallery - Hover to play, click to toggle
+            if (siteData.mediaArt && siteData.mediaArt.length > 0) {
+                console.log('Rendering media art:', siteData.mediaArt);
+                const grid = document.getElementById('mediaGrid');
+                grid.innerHTML = siteData.mediaArt.map((m, idx) => `
+                    <div class="media-card" data-idx="${idx}" oncontextmenu="return false;">
+                        <video src="${encodeURI(m.video)}" muted loop playsinline preload="metadata" onerror="console.error('Video load failed:', '${m.video}')"></video>
+                        <div class="watermark">ALT SCAPE</div>
+                        <div class="play-overlay">
+                            <div class="play-icon"></div>
+                        </div>
+                        <div class="media-info">
+                            <div class="media-title">${m.title}</div>
+                        </div>
+                    </div>
+                `).join('');
+
+                // Hover and click events
+                grid.querySelectorAll('.media-card').forEach(card => {
+                    const video = card.querySelector('video');
+                    const overlay = card.querySelector('.play-overlay');
+                    let isLocked = false;
+
+                    card.addEventListener('mouseenter', () => {
+                        if (!isLocked) {
+                            video.play().catch(() => { });
+                            overlay.style.opacity = '0';
+                            card.classList.add('playing');
+                        }
+                    });
+
+                    card.addEventListener('mouseleave', () => {
+                        if (!isLocked) {
+                            video.pause();
+                            overlay.style.opacity = '1';
+                            card.classList.remove('playing');
+                        }
+                    });
+
+                    card.addEventListener('click', () => {
+                        isLocked = !isLocked;
+                        if (isLocked) {
+                            video.play().catch(() => { });
+                            overlay.style.opacity = '0';
+                            card.classList.add('playing');
+                        } else {
+                            video.pause();
+                            overlay.style.opacity = '1';
+                            card.classList.remove('playing');
+                        }
+                    });
+                });
+            }
+
+            // Projects - Link to detail page
+            if (siteData.projects) {
+                const grid = document.getElementById('worksGrid');
+                grid.innerHTML = siteData.projects.map((p, idx) => `
+                    <a href="project.html?id=${p.id}" class="work-card">
+                        <img src="${p.image}" alt="${p.title}">
+                        <div class="work-info">
+                            <div class="work-cat">${p.category}</div>
+                            <div class="work-title">${p.title}</div>
+                        </div>
+                    </a>
+                `).join('');
+            }
+
+            // Instagram
+            if (siteData.instagram) {
+                document.getElementById('instaUser').textContent = siteData.instagram.username || 'altscape_studio';
+                document.getElementById('instaLink').href = `https://instagram.com/${siteData.instagram.username}`;
+            }
+
+            // Footer
+            if (siteData.footer) {
+                document.getElementById('footerAddr').innerHTML = siteData.footer.address || '';
+                document.getElementById('footerEmail').textContent = siteData.footer.email || '';
+                document.getElementById('footerEmail').href = `mailto:${siteData.footer.email}`;
+                document.getElementById('footerPhone').textContent = siteData.footer.phone || '';
+                document.getElementById('contactEmail').textContent = siteData.footer.email || '';
+                document.getElementById('contactPhone').textContent = siteData.footer.phone || '';
+                document.getElementById('contactAddr').innerHTML = siteData.footer.address?.replace('<br>', ', ') || '';
+            }
+
+            // Chatbot
+            if (siteData.chatbot) {
+                document.getElementById('chatWelcome').textContent = siteData.chatbot.welcomeMessage || '';
+                const opts = document.getElementById('chatOptions');
+                opts.innerHTML = (siteData.chatbot.faq || []).map((f, i) =>
+                    `<button class="chat-opt-btn" data-idx="${i}">${f.q}</button>`
+                ).join('');
+
+                opts.querySelectorAll('.chat-opt-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = btn.dataset.idx;
+                        const faq = siteData.chatbot.faq[idx];
+                        const body = document.getElementById('chatBody');
+                        body.innerHTML += `<div class="chat-msg user">${faq.q}</div>`;
+                        setTimeout(() => {
+                            body.innerHTML += `<div class="chat-msg bot">${faq.a}</div>`;
+                            body.scrollTop = body.scrollHeight;
+                        }, 300);
+                    });
+                });
+            }
+        }
+
+        loadData();
+
+        /* ========== CHATBOT ========== */
+        const chatbotBtn = document.getElementById('chatbotBtn');
+        const chatbotWindow = document.getElementById('chatbotWindow');
+        const chatClose = document.getElementById('chatClose');
+
+        chatbotBtn.addEventListener('click', () => chatbotWindow.classList.toggle('open'));
+        chatClose.addEventListener('click', () => chatbotWindow.classList.remove('open'));
+
+        /* ========== INQUIRY FORM ========== */
+        document.getElementById('inquiryForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+
+            try {
+                const res = await fetch('/api/inquiry', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const json = await res.json();
+                if (json.success) {
+                    alert('문의가 접수되었습니다. 빠른 시일 내에 연락드리겠습니다.');
+                    e.target.reset();
+                } else {
+                    throw new Error('Server error');
+                }
+            } catch (err) {
+                // Fallback: open email client
+                const email = siteData.footer?.email || 'hello@altscape.com';
+                const subject = encodeURIComponent(`[ALT SCAPE 문의] ${data.name || ''}`);
+                const body = encodeURIComponent(
+                    `이름: ${data.name || ''}\n이메일: ${data.email || ''}\n연락처: ${data.phone || ''}\n\n${data.message || ''}`
+                );
+                window.open(`mailto:${email}?subject=${subject}&body=${body}`);
+                alert('이메일 앱이 열립니다. 문의 내용을 전송해 주세요.');
+                e.target.reset();
+            }
+        });
+
+        /* ========== LIGHTBOX ========== */
+        let lbType = null;
+        let lbIndex = 0;
+        let lbItems = [];
+
+        function openLightbox(type, idx) {
+            lbType = type;
+            lbIndex = idx;
+            lbItems = type === 'media' ? (siteData.mediaArt || []) : (siteData.projects || []);
+
+            if (lbItems.length === 0) return;
+
+            document.getElementById('lightbox').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            updateLightbox();
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+            document.body.style.overflow = '';
+
+            // Stop video if playing
+            const content = document.getElementById('lbContent');
+            content.innerHTML = '';
+        }
+
+        function updateLightbox() {
+            const item = lbItems[lbIndex];
+            const content = document.getElementById('lbContent');
+            const title = document.getElementById('lbTitle');
+            const counter = document.getElementById('lbCounter');
+
+            if (lbType === 'media' && item.video) {
+                content.innerHTML = `<video src="${item.video}" controls autoplay style="max-width:90vw;max-height:80vh;border-radius:16px;"></video>`;
+            } else {
+                const img = item.image || item.thumbnail;
+                content.innerHTML = `<img src="${img}" alt="${item.title}">`;
+            }
+
+            title.textContent = item.title;
+            counter.textContent = `${lbIndex + 1} / ${lbItems.length}`;
+        }
+
+        function lbNav(dir) {
+            lbIndex += dir;
+            if (lbIndex < 0) lbIndex = lbItems.length - 1;
+            if (lbIndex >= lbItems.length) lbIndex = 0;
+            updateLightbox();
+        }
+
+        // Lightbox controls
+        document.getElementById('lbClose').addEventListener('click', closeLightbox);
+        document.getElementById('lbPrev').addEventListener('click', () => lbNav(-1));
+        document.getElementById('lbNext').addEventListener('click', () => lbNav(1));
+        document.getElementById('lightbox').addEventListener('click', (e) => {
+            if (e.target.id === 'lightbox') closeLightbox();
+        });
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('lightbox').classList.contains('active')) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowLeft') lbNav(-1);
+            if (e.key === 'ArrowRight') lbNav(1);
+        });
+
+        /* ========== WAVE DOT BACKGROUND ========== */
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        let W, H;
+        let tick = 0;
+
+        function resizeCanvas() {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function drawWaveDots() {
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(0, 0, W, H);
+
+            const spacing = window.innerWidth < 768 ? 40 : 30;
+            const time = tick * 0.006;
+            const accentR = 0, accentG = 255, accentB = 136; // #00ff88
+
+            for (let x = 0; x < W + spacing; x += spacing) {
+                for (let y = 0; y < H + spacing; y += spacing) {
+                    // Create wave effect from center
+                    const dx = x - W / 2;
+                    const dy = y - H / 2;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    // Multiple wave layers
+                    const wave1 = Math.sin(dist * 0.008 - time);
+                    const wave2 = Math.cos(dist * 0.005 - time * 0.7);
+                    const combined = (wave1 + wave2) / 2;
+
+                    // Size based on wave
+                    const size = Math.max(0, (combined + 1) * 1.5);
+
+                    // Alpha based on wave and distance from center
+                    const centerFade = 1 - Math.min(dist / (Math.max(W, H) * 0.6), 1);
+                    const alpha = (size / 3) * 0.15 * (0.3 + centerFade * 0.7);
+
+                    if (size > 0.5 && alpha > 0.01) {
+                        ctx.globalAlpha = alpha;
+                        ctx.fillStyle = `rgb(${accentR}, ${accentG}, ${accentB})`;
+                        ctx.beginPath();
+                        ctx.arc(x, y, size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        function animateBackground() {
+            tick++;
+            drawWaveDots();
+            requestAnimationFrame(animateBackground);
+        }
+
+        // Start animation only if not reduced motion
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            animateBackground();
+        } else {
+            drawWaveDots(); // Draw once
+        }
+    </script>
+</body>
+
+</html>
